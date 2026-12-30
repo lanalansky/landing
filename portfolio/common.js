@@ -29,12 +29,13 @@ document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g
 addEventListener('keydown',e=>{if(e.key=='Escape'&&isOpen)hide()});
 // Shared movement: drag, wheel, arrows, inertia, idle drift. cb(dx,dy,dz)
 function mover(el,{drift=[0,0,0],wheelZ=false,tap}){const m={x:0,y:0,z:0,vx:0,vy:0,vz:0,px:innerWidth/2,py:innerHeight/2,drag:false,hold:false,inside:false};
- let sx,sy,moved=0,lx,ly;
- el.addEventListener('pointerdown',e=>{if(e.button)return;m.drag=true;moved=0;sx=lx=e.clientX;sy=ly=e.clientY;m.px=lx;m.py=ly;el.setPointerCapture(e.pointerId);el.classList.add('grab')});
- el.addEventListener('pointermove',e=>{m.px=e.clientX;m.py=e.clientY;m.inside=e.pointerType!='touch';if(!m.drag)return;const dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved=Math.max(moved,Math.hypot(lx-sx,ly-sy));m.x-=dx;m.y-=dy;m.vx=-dx;m.vy=-dy});
- const up=e=>{if(!m.drag)return;m.drag=false;el.classList.remove('grab');if(moved<7&&e.type=='pointerup'){m.vx=m.vy=0;tap(e.clientX,e.clientY)}};
+ // A click is one pointer, pressed on a canvas at rest, released at the same spot soon after. Anything else is a drag.
+ let sx,sy,moved=0,lx,ly,pid=null,t0=0,tm=0,click=false;
+ el.addEventListener('pointerdown',e=>{if(e.button||!e.isPrimary){click=false;return}pid=e.pointerId;m.drag=true;click=Math.hypot(m.vx,m.vy)<2.5&&!m.busy?.();moved=0;t0=tm=e.timeStamp;sx=lx=e.clientX;sy=ly=e.clientY;m.px=lx;m.py=ly;m.vx=m.vy=0;el.setPointerCapture(pid);el.classList.add('grab')});
+ el.addEventListener('pointermove',e=>{if(!e.isPrimary)return;m.px=e.clientX;m.py=e.clientY;m.inside=e.pointerType!='touch';if(!m.drag)return;const dx=e.clientX-lx,dy=e.clientY-ly,dt=Math.max(1,e.timeStamp-tm);lx=e.clientX;ly=e.clientY;tm=e.timeStamp;moved+=Math.hypot(dx,dy);m.x-=dx*1.15;m.y-=dy*1.15;const w=1-Math.exp(-dt/28);m.vx+=(-dx/dt*19-m.vx)*w;m.vy+=(-dy/dt*19-m.vy)*w});
+ const up=e=>{if(!m.drag||e.pointerId!=pid)return;m.drag=false;pid=null;el.classList.remove('grab');const still=e.timeStamp-tm>90;if(still)m.vx=m.vy=0;if(click&&e.type=='pointerup'&&moved<(e.pointerType=='touch'?9:5)&&e.timeStamp-t0<450){m.vx=m.vy=0;tap(sx,sy)}};
  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('pointerleave',()=>m.inside=false);
- el.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaMode?30:1;if(wheelZ){m.vz+=e.deltaY*k*.09;m.vx+=e.deltaX*k*.09}else{const s=e.shiftKey;m.vx+=(s?e.deltaY:e.deltaX)*k*.09;m.vy+=(s?0:e.deltaY)*k*.09}},{passive:false});
+ el.addEventListener('wheel',e=>{e.preventDefault();const k=e.deltaMode?30:1;if(wheelZ){m.vz+=e.deltaY*k*.12;m.vx+=e.deltaX*k*.12}else{const s=e.shiftKey;m.vx+=(s?e.deltaY:e.deltaX)*k*.12;m.vy+=(s?0:e.deltaY)*k*.12}},{passive:false});
  addEventListener('keydown',e=>{if(isOpen)return;const s=14,a={ArrowLeft:['vx',-s],ArrowRight:['vx',s],ArrowUp:wheelZ?['vz',s]:['vy',-s],ArrowDown:wheelZ?['vz',-s]:['vy',s]}[e.key];if(a)m[a[0]]+=a[1]});
- m.step=dt=>{const f=Math.pow(.94,dt);if(!m.drag){m.x+=m.vx*dt;m.y+=m.vy*dt}m.z+=m.vz*dt;m.vx*=f;m.vy*=f;m.vz*=f;if(!CALM&&!m.drag&&!m.hold&&!isOpen){m.x+=drift[0]*dt;m.y+=drift[1]*dt;m.z+=drift[2]*dt}};
+ m.step=dt=>{const f=Math.pow(m.drag?.9:.95,dt);if(!m.drag){m.x+=m.vx*dt;m.y+=m.vy*dt}m.z+=m.vz*dt;m.vx*=f;m.vy*=f;m.vz*=f;if(!CALM&&!m.drag&&!m.hold&&!isOpen){m.x+=drift[0]*dt;m.y+=drift[1]*dt;m.z+=drift[2]*dt}};
  return m}
