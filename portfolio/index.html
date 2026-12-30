@@ -64,24 +64,30 @@ const near=()=>{const[a,b]=inv(W/2,H*.4);let z=null,m=1e9;for(const v of vis){if
 const mv=mover(cv,{drift:[.35,.22],tap:(x,y)=>{const t=pick(x,y);if(t)openItem(t.t.id)}});
 // niche filter: other tiles fade and the gallery glides to the nearest match
 const NI=[['Все'],['Товары','skel','why','mbappe','worth','melo','react','ph-bust','ph-gold','ph-s1','ph-s3','case','messi','ronaldo','yamal','miyagi'],['Эксперты','barter','hook','narc'],['Рестораны','rest','ph-plate'],['Юмор','tattoo','chat'],['Путешествия','travel','ph-night'],['ИИ-генерации','messi','ronaldo','yamal','miyagi','dog','girl','skel','ph-gold']];
-let F=0,glide=null;const ok=v=>!F||NI[F].includes(v.t.id),chips=document.querySelector('.chips');
+let F=0,glide=null,spot=null,seen=new Set;const ok=v=>!F||NI[F].includes(v.t.id),chips=document.querySelector('.chips');
 chips.innerHTML=NI.map((n,i)=>`<button aria-pressed="${!i}">${n[0]}</button>`).join('');
-chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F=[...chips.children].indexOf(b);[...chips.children].forEach((c,i)=>c.setAttribute('aria-pressed',i==F));b.scrollIntoView({inline:'center',block:'nearest'});glide=null;if(!F)return;
- const BW=CW*6,BH=CW*TOT;let m=1e9;for(const t of tiles){if(!ok({t})||!BY[t.id]||BY[t.id].ph)continue;const near=(a,n)=>mod(a+n/2,n)-n/2,dx=near((t.ci+.5)*CW-mv.x,BW),dy=near((t.y+t.h/2)*CW-mv.y+H*.06,BH),d=Math.hypot(dx,dy);if(d<m){m=d;glide=[mv.x+dx,mv.y+dy]}}mv.vx=mv.vy=0});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const f=[...chips.children].indexOf(b),same=f==F;F=f;[...chips.children].forEach((c,i)=>c.setAttribute('aria-pressed',i==F));b.scrollIntoView({inline:'center',block:'nearest'});
+ if(!same){seen=new Set;spot=null}if(!F&&!same){glide=null;return}
+ // every click goes to the next clip of the niche, nearest first, then round again
+ const all=tiles.filter(t=>ok({t})&&LIVE(t.id));let left=all.filter(t=>!seen.has(t));if(!left.length){seen=new Set;left=all.filter(t=>t!=spot||all.length<2)}
+ const BW=CW*6,BH=CW*TOT,wrap=(a,n)=>mod(a+n/2,n)-n/2;let m=1e9,to=null;for(const t of left){const dx=wrap((t.ci+.5)*CW-mv.x,BW),dy=wrap((t.y+t.h/2)*CW-mv.y+H*.06,BH),d=Math.hypot(dx,dy);if(d<m){m=d;to=t;glide=[mv.x+dx,mv.y+dy]}}
+ spot=to;seen.add(to);mv.vx=mv.vy=0});
+// the clip a filter click has chosen plays in the centre until the person takes over
+const chosen=()=>{let z=null,m=1e9;for(const v of vis)if(v.t==spot){const d=Math.hypot(v.x+v.w/2,v.y+v.h/2+H*.06);if(d<m){m=d;z=v}}return z};
 document.addEventListener('visibilitychange',()=>{if(on)document.hidden?vid(on.id).v.pause():start(vid(on.id))});
 let vis=[],last=performance.now();const dims=new Map;
-function frame(now){const dt=Math.min(6,(now-last)/16.7),ez=v=>1-Math.pow(1-v,dt);last=now;if(glide&&(mv.drag||Math.hypot(mv.vx,mv.vy)>1))glide=null;if(glide){const e=1-Math.pow(CALM?0:.9,dt);mv.x+=(glide[0]-mv.x)*e;mv.y+=(glide[1]-mv.y)*e;if(Math.hypot(glide[0]-mv.x,glide[1]-mv.y)<1&&!F)glide=null}else mv.step(dt);
+function frame(now){const dt=Math.min(3,(now-last)/16.7),ez=v=>1-Math.pow(1-v,dt);last=now;if(glide&&(mv.drag||Math.hypot(mv.vx,mv.vy)>1))glide=spot=null;if(glide){const e=1-Math.pow(CALM?0:.9,dt);mv.x+=(glide[0]-mv.x)*e;mv.y+=(glide[1]-mv.y)*e;if(Math.hypot(glide[0]-mv.x,glide[1]-mv.y)<1&&!F)glide=null}else mv.step(dt);
  const sp=Math.hypot(mv.vx,mv.vy);// the lens swells with speed and leans towards the cursor
  const fx=CALM?0:1,aim=mv.inside&&!isOpen;K+=(.62+fx*Math.min(.85,sp*.034)-K)*ez(.16);zoom+=(1-fx*Math.min(.17,sp*.0065)-zoom)*ez(.14);
  cx+=((aim?fx*(mv.px-W/2)*.2:0)-cx)*ez(.09);cy+=((aim?fx*(mv.py-H/2)*.2:0)-cy)*ez(.09);
  const BW=CW*6,BH=CW*TOT,ex=W*1.05/zoom,ey=H*1.05/zoom;vis=[];
  for(const t of tiles){const x0=mod(t.ci*CW-mv.x+ex,BW)-ex-BW,y0=mod(t.y*CW-mv.y+ey,BH)-ey-BH;
   for(let x=x0;x<ex;x+=BW)for(let y=y0;y<ey;y+=BH){if(x+CW<-ex||y+t.h*CW<-ey)continue;vis.push({t,x:x+GAP/2,y:y+GAP/2,w:CW-GAP,h:t.h*CW-GAP,key:t.ci+':'+t.y+':'+Math.round((x+mv.x)/BW*6)+':'+Math.round((y+mv.y)/BH*4)})}}
- const p=isOpen?null:mv.drag?null:mv.inside&&!glide?(sp<7?pick(mv.px,mv.py):null):TOUCH&&sp<6?near():null;
+ const p=isOpen?null:mv.drag?null:mv.inside?(sp<7&&!(glide&&Math.hypot(glide[0]-mv.x,glide[1]-mv.y)>40)?pick(mv.px,mv.py):null):spot?chosen():TOUCH&&sp<6?near():null;
  mv.hold=!!p&&mv.inside;
  if(p?.key!=cur?.key){cur=p;if(on)vid(on.id).v.pause();on=null;if(p&&LIVE(p.t.id)){on={id:p.t.id,key:p.key};const o=vid(on.id);o.a=0;o.got=false;try{o.v.currentTime=0}catch{}start(o)}
   if(p&&!TOUCH){const i=BY[p.t.id];tip.innerHTML=i?`${i.t}<small>${i.n}${i.v?', '+i.v+' просмотров':''}</small>`:({case:'Кейс студии 3D-печати',price:'Все цены на монтаж',about:'Что я делаю',contact:'Обсудить проект'}[p.t.id])}}
- tip.style.opacity=p&&!TOUCH?1:0;tip.style.transform=`translate(${Math.min(mv.px+18,W-275)}px,${Math.min(mv.py+20,H-80)}px)`;cv.style.cursor=p?'pointer':'';
+ tip.style.opacity=p&&!TOUCH&&mv.inside?1:0;tip.style.transform=`translate(${Math.min(mv.px+18,W-275)}px,${Math.min(mv.py+20,H-80)}px)`;cv.style.cursor=p?'pointer':'';
  gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(us,W,H);gl.uniform1f(uk,K);gl.uniform1f(uz,zoom);gl.uniform2f(uc,cx,cy);
  const draw=(v,tx,ar,al,dim)=>{const g=v.key==cur?.key?GAP*.35:0;gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform4f(ur,v.x-g,v.y-g,v.w+2*g,v.h+2*g);gl.uniform2f(usz,v.w,v.h);const ta=v.w/v.h;gl.uniform2f(ucr,ta>ar?1:ta/ar,ta>ar?ar/ta:1);gl.uniform1f(ual,al);gl.uniform1f(udm,dim);gl.drawArrays(gl.TRIANGLES,0,N*N*6)};
  const live=new Set;for(const v of vis){live.add(v.key);const goal=!ok(v)?.86:cur&&v.key!=cur.key?.32:0,d=(dims.get(v.key)??0);const nd=d+(goal-d)*ez(.12);dims.set(v.key,nd);draw(v,v.t.tx,v.t.ar,1,nd)}
