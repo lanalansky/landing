@@ -3,7 +3,7 @@ const LIVE=id=>!!BY[id]&&!/^ph-[sl]/.test(id); // everything but screenshots has
 const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches, TOUCH=matchMedia('(hover:none)').matches;
 const mod=(a,n)=>((a%n)+n)%n, tc=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
 // blob: keeps WebGL textures clean and lets a hover start at once the second time
-const _b={}; const blob=u=>_b[u]??=fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{delete _b[u];return u});
+const _b={}; const blob=(u,hi)=>_b[u]??=fetch(u,{priority:hi?'high':'auto'}).then(r=>{if(!r.ok)throw Error(u);return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{delete _b[u];return u});
 const panel=document.createElement('aside'),veil=document.createElement('div');
 panel.id='panel';veil.id='veil';panel.setAttribute('aria-label','Подробности');document.body.append(veil,panel);
 let isOpen=false,back=null;

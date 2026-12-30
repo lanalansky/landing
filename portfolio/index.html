@@ -39,15 +39,23 @@ const N=14,vv=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=i/N,b=j/N,c=(i
 gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vv),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
 gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.957,.957,.949,1);
 const mkT=(mip)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([222,222,218,255]));for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
-const tiles=[];
+const tiles=[],thumbs=[];
 COLS.forEach((c,ci)=>{const sum=HR[ci].reduce((a,b)=>a+b);let y=[0,-.6,-.25,-.85,-.4,-.7][ci];c.forEach((id,i)=>{const h=HR[ci][i]*TOT/sum,t={id,ci,y,h,ar:.5625,tx:mkT(true)};y+=h;gl.generateMipmap(gl.TEXTURE_2D);
  const put=(src,w,hh)=>{t.ar=w/hh;gl.bindTexture(gl.TEXTURE_2D,t.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D)};
  if(id[0]=='T'){const T=TXT[+id[1]];t.id=T.id;const dr=()=>{const k=document.createElement('canvas');k.width=600;k.height=Math.round(600*h);const x=k.getContext('2d');x.fillStyle=T.bg;x.fillRect(0,0,600,k.height);x.fillStyle=T.fg;let fs=130;const f=()=>x.font=`800 ${fs}px Onest,sans-serif`;f();const mw=Math.max(...T.txt.map(s=>x.measureText(s).width));fs=Math.min(130,fs*510/mw);f();T.txt.forEach((s,i)=>x.fillText(s,42,k.height-46-(T.txt.length-1-i)*fs*1.04));put(k,600,k.height)};document.fonts.load('800 40px Onest','Яя').then(dr,dr)}
- else{let best=0;for(const[d,q]of[['t',1],['m',2]])blob(d+'/'+id+'.jpg').then(u=>{const im=new Image;im.onload=()=>{if(q>best){best=q;put(im,im.naturalWidth,im.naturalHeight)}};im.src=u})}
+ else{let best=0;const get=(d,q)=>blob(d+'/'+id+'.jpg').then(u=>{const im=new Image;im.onload=()=>{if(q>best){best=q;put(im,im.naturalWidth,im.naturalHeight)}};im.src=u});thumbs.push(get('t',1));t.sharp=()=>get('m',2)}
  tiles.push(t)})});
 let W,H,CW,GAP,D;const size=()=>{D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;gl.viewport(0,0,cv.width,cv.height);CW=Math.max(190,Math.min(330,W*.235));GAP=CW*.045};size();addEventListener('resize',size);
 const vids={};let on=null; // on = {key,id,tile}
-const vid=id=>vids[id]??=(()=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;const o={v,tx:mkT(false),ok:false,a:0};v.addEventListener('playing',()=>o.ok=true);blob('m/'+id+'-p.mp4').then(u=>{v.src=u;if(on?.id==id)v.play().catch(()=>{})});return o})();
+const box=document.body.appendChild(document.createElement('div'));box.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none';box.setAttribute('aria-hidden','true');
+const vid=id=>vids[id]??=(()=>{const v=document.createElement('video');v.muted=v.defaultMuted=v.loop=v.playsInline=true;v.preload='auto';v.tabIndex=-1;v.style.cssText='width:2px;height:2px';box.append(v);const o={v,tx:mkT(false),got:false,man:false,a:0,t0:0,c0:0};blob('m/'+id+'-p.mp4',1).then(u=>{v.src=u;if(on?.id==id)start(o)});return o})();
+// Some browsers refuse to play even silent video until the first click. Then the clip is stepped by hand (man) and shown the same way.
+let unlocked=false;
+const start=o=>{o.t0=0;o.man=false;if(o.v.src)o.v.play().catch(e=>{if(e.name=='NotAllowedError')o.man=true})};
+const run=(o,now)=>{const v=o.v;if(v.readyState<2&&!v.seeking)return;if(!o.t0){o.t0=now;o.c0=v.currentTime}
+ if(!o.man&&now-o.t0>350&&v.currentTime==o.c0){o.man=true;o.t0=now}
+ if(o.man&&!v.seeking&&v.duration){if(!v.paused)v.pause();v.currentTime=((now-o.t0)/1000+.05)%Math.max(.1,v.duration-.05)}};
+for(const e of['pointerup','keydown'])addEventListener(e,()=>{if(unlocked)return;unlocked=true;if(on&&vid(on.id).man)start(vid(on.id))},{capture:true});
 let K=.55,zoom=1,cur=null;
 const inv=(x,y)=>{const R=Math.hypot(W,H)*.5,g=1+K*.42;let a=(x-W/2)/g,b=(y-H/2)/g;const q=(a*a+b*b)/(R*R),f=1/Math.sqrt(Math.max(.05,1-K*q));return[a*f/zoom,b*f/zoom]};
 const pick=(x,y)=>{const[a,b]=inv(x,y);return vis.find(v=>a>=v.x&&a<=v.x+v.w&&b>=v.y&&b<=v.y+v.h)};
@@ -60,7 +68,7 @@ let F=0,glide=null;const ok=v=>!F||NI[F].includes(v.t.id),chips=document.querySe
 chips.innerHTML=NI.map((n,i)=>`<button aria-pressed="${!i}">${n[0]}</button>`).join('');
 chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F=[...chips.children].indexOf(b);[...chips.children].forEach((c,i)=>c.setAttribute('aria-pressed',i==F));b.scrollIntoView({inline:'center',block:'nearest'});glide=null;if(!F)return;
  const BW=CW*6,BH=CW*TOT;let m=1e9;for(const t of tiles){if(!ok({t})||!BY[t.id]||BY[t.id].ph)continue;const near=(a,n)=>mod(a+n/2,n)-n/2,dx=near((t.ci+.5)*CW-mv.x,BW),dy=near((t.y+t.h/2)*CW-mv.y+H*.06,BH),d=Math.hypot(dx,dy);if(d<m){m=d;glide=[mv.x+dx,mv.y+dy]}}mv.vx=mv.vy=0});
-document.addEventListener('visibilitychange',()=>{if(on)document.hidden?vid(on.id).v.pause():vid(on.id).v.play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(on)document.hidden?vid(on.id).v.pause():start(vid(on.id))});
 let vis=[],last=performance.now();const dims=new Map;
 function frame(now){const dt=Math.min(3,(now-last)/16.7);last=now;if(glide&&(mv.drag||Math.hypot(mv.vx,mv.vy)>1))glide=null;if(glide){const e=1-Math.pow(CALM?0:.9,dt);mv.x+=(glide[0]-mv.x)*e;mv.y+=(glide[1]-mv.y)*e;if(Math.hypot(glide[0]-mv.x,glide[1]-mv.y)<1&&!F)glide=null}else mv.step(dt);
  const sp=Math.hypot(mv.vx,mv.vy);K+=((.55+Math.min(.5,sp*.018))-K)*.12;zoom+=((1-Math.min(.12,sp*.004))-zoom)*.12;
@@ -69,17 +77,22 @@ function frame(now){const dt=Math.min(3,(now-last)/16.7);last=now;if(glide&&(mv.
   for(let x=x0;x<ex;x+=BW)for(let y=y0;y<ey;y+=BH){if(x+CW<-ex||y+t.h*CW<-ey)continue;vis.push({t,x:x+GAP/2,y:y+GAP/2,w:CW-GAP,h:t.h*CW-GAP,key:t.ci+':'+t.y+':'+Math.round((x+mv.x)/BW*6)+':'+Math.round((y+mv.y)/BH*4)})}}
  const p=isOpen?null:mv.drag?null:mv.inside?pick(mv.px,mv.py):TOUCH&&sp<6?near():null;
  mv.hold=!!p&&mv.inside;
- if(p?.key!=cur?.key){cur=p;if(on)vid(on.id).v.pause();on=null;if(p&&LIVE(p.t.id)){on={id:p.t.id,key:p.key};const o=vid(on.id);o.a=0;try{o.v.currentTime=0}catch{}o.v.play().catch(()=>{})}
+ if(p?.key!=cur?.key){cur=p;if(on)vid(on.id).v.pause();on=null;if(p&&LIVE(p.t.id)){on={id:p.t.id,key:p.key};const o=vid(on.id);o.a=0;o.got=false;try{o.v.currentTime=0}catch{}start(o)}
   if(p&&!TOUCH){const i=BY[p.t.id];tip.innerHTML=i?`${i.t}<small>${i.n}${i.v?', '+i.v+' просмотров':''}</small>`:({case:'Кейс студии 3D-печати',price:'Все цены на монтаж',about:'Что я делаю',contact:'Обсудить проект'}[p.t.id])}}
  tip.style.opacity=p&&!TOUCH?1:0;tip.style.transform=`translate(${Math.min(mv.px+18,W-275)}px,${Math.min(mv.py+20,H-80)}px)`;cv.style.cursor=p?'pointer':'';
  gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(us,W,H);gl.uniform1f(uk,K);gl.uniform1f(uz,zoom);
  const draw=(v,tx,ar,al,dim)=>{const g=v.key==cur?.key?GAP*.35:0;gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform4f(ur,v.x-g,v.y-g,v.w+2*g,v.h+2*g);gl.uniform2f(usz,v.w,v.h);const ta=v.w/v.h;gl.uniform2f(ucr,ta>ar?1:ta/ar,ta>ar?ar/ta:1);gl.uniform1f(ual,al);gl.uniform1f(udm,dim);gl.drawArrays(gl.TRIANGLES,0,N*N*6)};
  const live=new Set;for(const v of vis){live.add(v.key);const goal=!ok(v)?.86:cur&&v.key!=cur.key?.32:0,d=(dims.get(v.key)??0);const nd=d+(goal-d)*.12;dims.set(v.key,nd);draw(v,v.t.tx,v.t.ar,1,nd)}
  for(const k of dims.keys())if(!live.has(k))dims.delete(k);
- if(on){const o=vid(on.id),v=vis.find(q=>q.key==on.key);if(o.ok&&o.v.readyState>1&&v){gl.bindTexture(gl.TEXTURE_2D,o.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.v);o.a=Math.min(1,o.a+.12);draw(v,o.tx,o.v.videoWidth/o.v.videoHeight,o.a,0)}}
- wait(p&&on&&!vid(on.id).ok);window.__s={on:on&&{id:on.id,t:vid(on.id).v.currentTime},n:vis.length};
+ if(on){const o=vid(on.id),v=vis.find(q=>q.key==on.key);gl.bindTexture(gl.TEXTURE_2D,o.tx);if(o.v.readyState>1&&!o.v.seeking){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.v);o.got=true}if(!document.hidden)run(o,now);if(o.got&&v){o.a=Math.min(1,o.a+.12);draw(v,o.tx,o.v.videoWidth/o.v.videoHeight,o.a,0)}}
+ wait(p&&on&&!vid(on.id).got);window.__s={on:on&&{id:on.id,t:vid(on.id).got?vid(on.id).v.currentTime:0,man:vid(on.id).man},n:vis.length};
  requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-// fetch the preview clips ahead of time, nearest to the screen centre first, so hovering starts at once
-const saver=navigator.connection?.saveData;if(!saver)setTimeout(async()=>{const got=new Set;for(let n=TOUCH?6:99;n--;){const v=vis.filter(q=>LIVE(q.t.id)&&!got.has(q.t.id)).sort((a,b)=>Math.hypot(a.x+a.w/2,a.y+a.h/2)-Math.hypot(b.x+b.w/2,b.y+b.h/2))[0];const id=v?v.t.id:tiles.map(t=>t.id).find(i=>LIVE(i)&&!got.has(i));if(!id)break;got.add(id);await blob('m/'+id+'-p.mp4')}},1200)}
+// thumbs, then the clips nearest to the centre, then sharp posters, then the other clips
+Promise.all(thumbs).then(async()=>{const c=v=>Math.hypot(v.x+v.w/2,v.y+v.h/2),got=new Set,saver=navigator.connection?.saveData;
+ const next=()=>vis.filter(q=>LIVE(q.t.id)&&!got.has(q.t.id)).sort((a,b)=>c(a)-c(b))[0]?.t.id||tiles.map(t=>t.id).find(i=>LIVE(i)&&!got.has(i));
+ const clips=async n=>{while(n-->0){const id=next();if(!id)return;got.add(id);await blob('m/'+id+'-p.mp4');if(got.size<9)vid(id)}};
+ if(!saver)await Promise.all([clips(2),clips(2)]);
+ await Promise.all(tiles.map(t=>t.sharp?.()));
+ if(!saver)await clips(TOUCH?3:99)})}
 }</script></body></html>
