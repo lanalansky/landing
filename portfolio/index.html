@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=Unbounded:wght@600;800&family=Dela+Gothic+One&display=swap">
+<title>Лана Солана, рилсы и SMM</title>
+<meta name="claude:search" content="Сайт-портфолио по рилсам, монтажу и SMM: бесконечная во все стороны светлая сетка видео и фото с эффектом линзы. Видео играет при наведении, по клику открывается ролик со звуком. Внизу фильтр по нишам, есть кейс с просмотрами и кнопка связи в Telegram.">
+<meta name="description" content="Рилсы для малого бизнеса в Тбилиси: сценарий, съёмка, монтаж, SMM. Кейс: 831 200 просмотров за 30 дней.">
+<meta property="og:title" content="Лана Солана, рилсы и SMM"><meta property="og:description" content="Рилсы для малого бизнеса в Тбилиси: сценарий, съёмка, монтаж, SMM"><style>
+body{--bg:#f4f4f2;--ink:#111;--acc:#d3122e;--accink:#fff;--pbg:#fff;--pink:#111;--font:Onest;--head:Onest;--hw:800;color-scheme:light}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}canvas.grab{cursor:grabbing}
+.top,.bot{position:fixed;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;pointer-events:none;z-index:5}
+.top{top:0}.bot{bottom:58px;align-items:end}.top>*,.bot>*{pointer-events:auto}
+.tag{background:#fff;border-radius:99px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font-weight:800;box-shadow:0 2px 14px #0002}
+.top nav{display:flex;gap:8px}
+.bot h1{background:#fff;margin:0;padding:18px 22px;border-radius:22px;font:800 clamp(20px,2.3vw,30px)/1.12 Onest,sans-serif;max-width:19em;letter-spacing:-.02em;box-shadow:0 2px 14px #0002}
+#tip{position:fixed;left:0;top:0;z-index:6;pointer-events:none;background:#111;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:15px;max-width:260px;opacity:0;transition:opacity .15s}#tip.w::after{content:'Загружаю видео…';display:block;font-size:13px;font-weight:500;opacity:.75}#tip small{display:block;font-weight:500;opacity:.75;font-size:13px}
+.chips{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:0 20px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700;font-size:15px;box-shadow:0 2px 10px #0002}.chips button[aria-pressed=true]{background:#111;color:#fff}
+@media(max-width:640px){.tag{padding:0 14px;font-size:15px}.top nav{gap:6px}.chips{padding:0 12px 10px}.top nav .ab{display:none}.bot{flex-direction:column;align-items:stretch;gap:10px;padding:12px}.bot h1{padding:14px 16px}.bot .cta{justify-content:center}.top{padding:12px}}
+</style></head><body><canvas aria-label="Бесконечная галерея работ"></canvas>
+<header class="top"><span class="tag">Лана Солана</span><nav><button class="tag ab" data-go="about">Что я делаю</button><button class="tag" data-go="price">Цены</button><button class="tag" data-go="menu">Все работы</button></nav></header>
+<div class="bot"><h1>Снимаю, монтирую и веду рилсы для малого бизнеса в Тбилиси</h1><a class="cta" href="https://t.me/lanalo23?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%21%20%D0%A3%D0%B2%D0%B8%D0%B4%D0%B5%D0%BB%D0%B8%20%D0%B2%D0%B0%D1%88%20%D1%81%D0%B0%D0%B9%D1%82%2C%20%D1%85%D0%BE%D1%82%D0%B8%D0%BC%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D1%80%D0%B8%D0%BB%D1%81%D1%8B.%20%D0%9D%D0%B0%D1%88%D0%B0%20%D0%BD%D0%B8%D1%88%D0%B0%3A%20" target="_blank" rel="noopener">Обсудить проект</a></div><div class="chips" role="group" aria-label="Ниши"></div><div id="tip"></div>
+<script src="data.js"></script><script src="common.js"></script><script>{
+const cv=document.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:true,alpha:false}),tip=document.getElementById('tip');
+if(!gl)openItem('menu');else{
+const TXT=[{id:'case',txt:['831 200','просмотров','за 30 дней'],bg:'#d3122e',fg:'#fff'},{id:'price',txt:['Монтаж','рилса','850 ₽'],bg:'#ffd23f',fg:'#241a00'},{id:'contact',txt:['Место','для вашего','ролика'],bg:'#2fa57c',fg:'#06281c'},{id:'about',txt:['Сценарий','Съёмка','Монтаж','SMM'],bg:'#111',fg:'#fff'}];
+// 6 columns x 5 tiles; every column has the same height, so the block repeats without seams
+const COLS=[['skel','ph-plate','barter','T0','messi'],['ph-bust','melo','ph-night','why','girl'],['rest','T1','tattoo','ph-gold','ronaldo'],['ph-s3','narc','dog','T3','yamal'],['worth','ph-lana','T2','mbappe','chat'],['miyagi','travel','ph-s1','react','hook']];
+const HR=[[1.5,1.05,1.5,.9,1.65],[1.1,1.5,1.1,1.3,1.65],[1.55,1,1.35,1,1.7],[1.1,1.45,1.35,.95,1.7],[1.4,1.4,.85,1.45,1.5],[1.65,1.25,1.1,1.4,1.35]];
+const TOT=6.6;
+const VS=`#version 300 es
+in vec2 a;uniform vec4 r;uniform vec2 s;uniform float k,z;out vec2 u;
+void main(){u=a;vec2 p=(r.xy+a*r.zw)*z;float R=length(s)*.5;float q=dot(p,p)/(R*R);p*=(1.+k*.42)/sqrt(1.+k*q);gl_Position=vec4(p/(s*.5)*vec2(1,-1),0,1);}`;
+const FS=`#version 300 es
+precision highp float;in vec2 u;uniform sampler2D t;uniform vec2 sz,cr;uniform float al,dim;out vec4 o;
+void main(){vec2 p=(u-.5)*sz;vec2 d=abs(p)-sz*.5+18.;float e=length(max(d,0.))-18.;float w=max(fwidth(e),.6);float m=1.-smoothstep(-w,w,e);
+vec3 c=texture(t,(u-.5)*cr+.5).rgb;c=mix(c,vec3(.957,.957,.949),dim);float A=m*al;o=vec4(c*A,A);}`;
+const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,VS));gl.attachShader(P,sh(gl.FRAGMENT_SHADER,FS));gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);gl.useProgram(P);
+const U=n=>gl.getUniformLocation(P,n),ur=U('r'),us=U('s'),uk=U('k'),uz=U('z'),usz=U('sz'),ucr=U('cr'),ual=U('al'),udm=U('dim');
+const N=14,vv=[];for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=i/N,b=j/N,c=(i+1)/N,d=(j+1)/N;vv.push(a,b,c,b,a,d,a,d,c,b,c,d)}
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(vv),gl.STATIC_DRAW);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.clearColor(.957,.957,.949,1);
+const mkT=(mip)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([222,222,218,255]));for(const[a,b]of[[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_MIN_FILTER,mip?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR]])gl.texParameteri(gl.TEXTURE_2D,a,b);return t};
+const tiles=[];
+COLS.forEach((c,ci)=>{const sum=HR[ci].reduce((a,b)=>a+b);let y=[0,-.6,-.25,-.85,-.4,-.7][ci];c.forEach((id,i)=>{const h=HR[ci][i]*TOT/sum,t={id,ci,y,h,ar:.5625,tx:mkT(true)};y+=h;gl.generateMipmap(gl.TEXTURE_2D);
+ const put=(src,w,hh)=>{t.ar=w/hh;gl.bindTexture(gl.TEXTURE_2D,t.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D)};
+ if(id[0]=='T'){const T=TXT[+id[1]];t.id=T.id;const dr=()=>{const k=document.createElement('canvas');k.width=600;k.height=Math.round(600*h);const x=k.getContext('2d');x.fillStyle=T.bg;x.fillRect(0,0,600,k.height);x.fillStyle=T.fg;let fs=130;const f=()=>x.font=`800 ${fs}px Onest,sans-serif`;f();const mw=Math.max(...T.txt.map(s=>x.measureText(s).width));fs=Math.min(130,fs*510/mw);f();T.txt.forEach((s,i)=>x.fillText(s,42,k.height-46-(T.txt.length-1-i)*fs*1.04));put(k,600,k.height)};document.fonts.load('800 40px Onest','Яя').then(dr,dr)}
+ else{let best=0;for(const[d,q]of[['t',1],['m',2]])blob(d+'/'+id+'.jpg').then(u=>{const im=new Image;im.onload=()=>{if(q>best){best=q;put(im,im.naturalWidth,im.naturalHeight)}};im.src=u})}
+ tiles.push(t)})});
+let W,H,CW,GAP,D;const size=()=>{D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;gl.viewport(0,0,cv.width,cv.height);CW=Math.max(190,Math.min(330,W*.235));GAP=CW*.045};size();addEventListener('resize',size);
+const vids={};let on=null; // on = {key,id,tile}
+const vid=id=>vids[id]??=(()=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;const o={v,tx:mkT(false),ok:false,a:0};v.addEventListener('playing',()=>o.ok=true);blob('m/'+id+'-p.mp4').then(u=>{v.src=u;if(on?.id==id)v.play().catch(()=>{})});return o})();
+let K=.55,zoom=1,cur=null;
+const inv=(x,y)=>{const R=Math.hypot(W,H)*.5,g=1+K*.42;let a=(x-W/2)/g,b=(y-H/2)/g;const q=(a*a+b*b)/(R*R),f=1/Math.sqrt(Math.max(.05,1-K*q));return[a*f/zoom,b*f/zoom]};
+const pick=(x,y)=>{const[a,b]=inv(x,y);return vis.find(v=>a>=v.x&&a<=v.x+v.w&&b>=v.y&&b<=v.y+v.h)};
+const wait=b=>tip.classList.toggle('w',!!b);
+const near=()=>{const[a,b]=inv(W/2,H*.4);let z=null,m=1e9;for(const v of vis){if(!LIVE(v.t.id)||!ok(v))continue;const d=Math.hypot(v.x+v.w/2-a,v.y+v.h/2-b)-(v.key==cur?.key?40:0);if(d<m){m=d;z=v}}return z};
+const mv=mover(cv,{drift:[.35,.22],tap:(x,y)=>{const t=pick(x,y);if(t)openItem(t.t.id)}});
+// niche filter: other tiles fade and the gallery glides to the nearest match
+const NI=[['Все'],['Товары','skel','why','mbappe','worth','melo','react','ph-bust','ph-gold','ph-s1','ph-s3','case','messi','ronaldo','yamal','miyagi'],['Эксперты','barter','hook','narc'],['Рестораны','rest','ph-plate'],['Юмор','tattoo','chat'],['Путешествия','travel','ph-night'],['ИИ-генерации','messi','ronaldo','yamal','miyagi','dog','girl','skel','ph-gold']];
+let F=0,glide=null;const ok=v=>!F||NI[F].includes(v.t.id),chips=document.querySelector('.chips');
+chips.innerHTML=NI.map((n,i)=>`<button aria-pressed="${!i}">${n[0]}</button>`).join('');
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;F=[...chips.children].indexOf(b);[...chips.children].forEach((c,i)=>c.setAttribute('aria-pressed',i==F));b.scrollIntoView({inline:'center',block:'nearest'});glide=null;if(!F)return;
+ const BW=CW*6,BH=CW*TOT;let m=1e9;for(const t of tiles){if(!ok({t})||!BY[t.id]||BY[t.id].ph)continue;const near=(a,n)=>mod(a+n/2,n)-n/2,dx=near((t.ci+.5)*CW-mv.x,BW),dy=near((t.y+t.h/2)*CW-mv.y+H*.06,BH),d=Math.hypot(dx,dy);if(d<m){m=d;glide=[mv.x+dx,mv.y+dy]}}mv.vx=mv.vy=0});
+document.addEventListener('visibilitychange',()=>{if(on)document.hidden?vid(on.id).v.pause():vid(on.id).v.play().catch(()=>{})});
+let vis=[],last=performance.now();const dims=new Map;
+function frame(now){const dt=Math.min(3,(now-last)/16.7);last=now;if(glide&&(mv.drag||Math.hypot(mv.vx,mv.vy)>1))glide=null;if(glide){const e=1-Math.pow(CALM?0:.9,dt);mv.x+=(glide[0]-mv.x)*e;mv.y+=(glide[1]-mv.y)*e;if(Math.hypot(glide[0]-mv.x,glide[1]-mv.y)<1&&!F)glide=null}else mv.step(dt);
+ const sp=Math.hypot(mv.vx,mv.vy);K+=((.55+Math.min(.5,sp*.018))-K)*.12;zoom+=((1-Math.min(.12,sp*.004))-zoom)*.12;
+ const BW=CW*6,BH=CW*TOT,ex=W*.95/zoom,ey=H*.95/zoom;vis=[];
+ for(const t of tiles){const x0=mod(t.ci*CW-mv.x+ex,BW)-ex-BW,y0=mod(t.y*CW-mv.y+ey,BH)-ey-BH;
+  for(let x=x0;x<ex;x+=BW)for(let y=y0;y<ey;y+=BH){if(x+CW<-ex||y+t.h*CW<-ey)continue;vis.push({t,x:x+GAP/2,y:y+GAP/2,w:CW-GAP,h:t.h*CW-GAP,key:t.ci+':'+t.y+':'+Math.round((x+mv.x)/BW*6)+':'+Math.round((y+mv.y)/BH*4)})}}
+ const p=isOpen?null:mv.drag?null:mv.inside?pick(mv.px,mv.py):TOUCH&&sp<6?near():null;
+ mv.hold=!!p&&mv.inside;
+ if(p?.key!=cur?.key){cur=p;if(on)vid(on.id).v.pause();on=null;if(p&&LIVE(p.t.id)){on={id:p.t.id,key:p.key};const o=vid(on.id);o.a=0;try{o.v.currentTime=0}catch{}o.v.play().catch(()=>{})}
+  if(p&&!TOUCH){const i=BY[p.t.id];tip.innerHTML=i?`${i.t}<small>${i.n}${i.v?', '+i.v+' просмотров':''}</small>`:({case:'Кейс студии 3D-печати',price:'Все цены на монтаж',about:'Что я делаю',contact:'Обсудить проект'}[p.t.id])}}
+ tip.style.opacity=p&&!TOUCH?1:0;tip.style.transform=`translate(${Math.min(mv.px+18,W-275)}px,${Math.min(mv.py+20,H-80)}px)`;cv.style.cursor=p?'pointer':'';
+ gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform2f(us,W,H);gl.uniform1f(uk,K);gl.uniform1f(uz,zoom);
+ const draw=(v,tx,ar,al,dim)=>{const g=v.key==cur?.key?GAP*.35:0;gl.bindTexture(gl.TEXTURE_2D,tx);gl.uniform4f(ur,v.x-g,v.y-g,v.w+2*g,v.h+2*g);gl.uniform2f(usz,v.w,v.h);const ta=v.w/v.h;gl.uniform2f(ucr,ta>ar?1:ta/ar,ta>ar?ar/ta:1);gl.uniform1f(ual,al);gl.uniform1f(udm,dim);gl.drawArrays(gl.TRIANGLES,0,N*N*6)};
+ const live=new Set;for(const v of vis){live.add(v.key);const goal=!ok(v)?.86:cur&&v.key!=cur.key?.32:0,d=(dims.get(v.key)??0);const nd=d+(goal-d)*.12;dims.set(v.key,nd);draw(v,v.t.tx,v.t.ar,1,nd)}
+ for(const k of dims.keys())if(!live.has(k))dims.delete(k);
+ if(on){const o=vid(on.id),v=vis.find(q=>q.key==on.key);if(o.ok&&o.v.readyState>1&&v){gl.bindTexture(gl.TEXTURE_2D,o.tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.v);o.a=Math.min(1,o.a+.12);draw(v,o.tx,o.v.videoWidth/o.v.videoHeight,o.a,0)}}
+ wait(p&&on&&!vid(on.id).ok);window.__s={on:on&&{id:on.id,t:vid(on.id).v.currentTime},n:vis.length};
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+// fetch the preview clips ahead of time, nearest to the screen centre first, so hovering starts at once
+const saver=navigator.connection?.saveData;if(!saver)setTimeout(async()=>{const got=new Set;for(let n=TOUCH?6:99;n--;){const v=vis.filter(q=>LIVE(q.t.id)&&!got.has(q.t.id)).sort((a,b)=>Math.hypot(a.x+a.w/2,a.y+a.h/2)-Math.hypot(b.x+b.w/2,b.y+b.h/2))[0];const id=v?v.t.id:tiles.map(t=>t.id).find(i=>LIVE(i)&&!got.has(i));if(!id)break;got.add(id);await blob('m/'+id+'-p.mp4')}},1200)}
+}</script></body></html>
