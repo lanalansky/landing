@@ -8,14 +8,14 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:gr
 .top,.bot{position:fixed;left:0;right:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;pointer-events:none;z-index:5}
 .top{top:0}.bot{bottom:58px;align-items:end}.top>*,.bot>*{pointer-events:auto}
 .tag{background:#fff;border-radius:99px;min-height:48px;padding:0 20px;display:inline-flex;align-items:center;font-weight:800;box-shadow:0 2px 14px #0002}
-.top nav{display:flex;gap:8px}
+.top nav{display:flex;gap:8px}.tag i{font-style:normal}
 .bot h1{background:#fff;margin:0;padding:18px 22px;border-radius:22px;font:800 clamp(20px,2.3vw,30px)/1.12 Onest,sans-serif;max-width:19em;letter-spacing:-.02em;box-shadow:0 2px 14px #0002}
 #tip{position:fixed;left:0;top:0;z-index:6;pointer-events:none;background:#111;color:#fff;padding:9px 14px;border-radius:12px;font-weight:700;font-size:15px;max-width:260px;opacity:0;transition:opacity .15s}#tip.w::after{content:'Загружаю видео…';display:block;font-size:13px;font-weight:500;opacity:.75}#tip small{display:block;font-weight:500;opacity:.75;font-size:13px}
 .chips{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:6px;overflow-x:auto;padding:0 20px 10px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700;font-size:15px;box-shadow:0 2px 10px #0002}.chips button[aria-pressed=true]{background:#111;color:#fff}
-@media(max-width:640px){.tag{padding:0 14px;font-size:15px}.top nav{gap:6px}.chips{padding:0 12px 10px}.top nav .ab{display:none}.bot{flex-direction:column;align-items:stretch;gap:10px;padding:12px}.bot h1{padding:14px 16px}.bot .cta{justify-content:center}.top{padding:12px}}
+@media(max-width:640px){.tag{padding:0 11px;font-size:14px}.top{gap:5px}.top nav{gap:5px}.top>.tag i{display:none}.chips{padding:0 12px 10px}.top nav .ab{display:none}.bot{flex-direction:column;align-items:stretch;gap:10px;padding:12px}.bot h1{padding:14px 16px}.bot .cta{justify-content:center}.top{padding:12px}}
 </style></head><body><canvas aria-label="Бесконечная галерея работ"></canvas>
-<header class="top"><span class="tag">Лана Солана</span><nav><button class="tag ab" data-go="about">Что я делаю</button><button class="tag" data-go="price">Цены</button><button class="tag" data-go="menu">Все работы</button></nav></header>
+<header class="top"><span class="tag">Лана<i>&nbsp;Солана</i></span><nav><button class="tag ab" data-go="about">Что я делаю</button><button class="tag" data-go="price">Цены</button><button class="tag" data-go="case">Результаты</button><button class="tag" data-go="menu">Все работы</button></nav></header>
 <div class="bot"><h1>Снимаю, монтирую и веду рилсы для малого бизнеса в Тбилиси</h1><a class="cta" href="https://t.me/lanalo23?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%21%20%D0%A3%D0%B2%D0%B8%D0%B4%D0%B5%D0%BB%D0%B8%20%D0%B2%D0%B0%D1%88%20%D1%81%D0%B0%D0%B9%D1%82%2C%20%D1%85%D0%BE%D1%82%D0%B8%D0%BC%20%D0%BE%D0%B1%D1%81%D1%83%D0%B4%D0%B8%D1%82%D1%8C%20%D1%80%D0%B8%D0%BB%D1%81%D1%8B.%20%D0%9D%D0%B0%D1%88%D0%B0%20%D0%BD%D0%B8%D1%88%D0%B0%3A%20" target="_blank" rel="noopener">Обсудить проект</a></div><div class="chips" role="group" aria-label="Ниши"></div><div id="tip"></div>
 <script src="data.js"></script><script src="common.js"></script><script>{
 const cv=document.querySelector('canvas'),gl=cv.getContext('webgl2',{antialias:true,alpha:false}),tip=document.getElementById('tip');
@@ -61,7 +61,7 @@ const inv=(x,y)=>{const R=Math.hypot(W,H)*.5,g=1+K*.42;let a=(x-W/2-cx)/g,b=(y-H
 const pick=(x,y)=>{const[a,b]=inv(x,y);return vis.find(v=>a>=v.x&&a<=v.x+v.w&&b>=v.y&&b<=v.y+v.h)};
 const wait=b=>tip.classList.toggle('w',!!b);
 const near=()=>{const[a,b]=inv(W/2,H*.4);let z=null,m=1e9;for(const v of vis){if(!LIVE(v.t.id)||!ok(v))continue;const d=Math.hypot(v.x+v.w/2-a,v.y+v.h/2-b)-(v.key==cur?.key?40:0);if(d<m){m=d;z=v}}return z};
-const mv=mover(cv,{drift:[.35,.22],tap:(x,y)=>{const t=pick(x,y);if(t)openItem(t.t.id)}});
+const mv=mover(cv,{drift:[.35,.22],tap:(x,y)=>{const g=GAP*.6,t=pick(x,y)||pick(x-g,y)||pick(x+g,y)||pick(x,y-g)||pick(x,y+g);if(t)openItem(t.t.id)}});
 // niche filter: the gallery glides to the clips of the niche
 const NI=[['Все'],['Товары','skel','why','mbappe','worth','melo','react','ph-bust','ph-gold','ph-s1','ph-s3','case','messi','ronaldo','yamal','miyagi'],['Эксперты','barter','hook','narc'],['Рестораны','rest','ph-plate'],['Юмор','tattoo','chat'],['Путешествия','travel','ph-night'],['ИИ-генерации','messi','ronaldo','yamal','miyagi','dog','girl','skel','ph-gold']];
 let F=0,glide=null,spot=null,seen=new Set;const ok=v=>!F||NI[F].includes(v.t.id),chips=document.querySelector('.chips');
