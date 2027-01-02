@@ -1,6 +1,6 @@
 const BY=Object.fromEntries([...VIDEOS,...PHOTOS].map(i=>[i.id,i]));
 // niches in the order they are shown: name, colour, text on it, clips. A clip belongs to one niche.
-const NICHES=[['Все','#111111','#fff'],['Товары','#ff6b3d','#111','why','skel','worth','melo','react','mbappe','ph-bust','ph-gold'],['Эксперты','#6b4df5','#fff','barter','hook','narc'],['Рестораны','#ffc933','#111','rest','ph-plate'],['Юмор','#ff7ac0','#111','tattoo','chat'],['Путешествия','#22b8f0','#111','travel','ph-night'],['ИИ-генерации','#3ddc84','#111','messi','ronaldo','yamal','miyagi','dog','girl']];
+const NICHES=[['Все','#111111','#fff'],['Товары','#ff6b3d','#111','why','skel','worth','melo','react','mbappe','front','ph-bust','ph-gold'],['Эксперты','#6b4df5','#fff','barter','hook','narc','agree'],['Рестораны','#ffc933','#111','rest','blind','ph-plate'],['Юмор','#ff7ac0','#111','tattoo','chat','advice','prime','spirit','bali','gym'],['Путешествия','#22b8f0','#111','travel','hotel','forest','guam','ph-night'],['Лайфстайл','#e8c9a8','#111','wrong','recap','photoday'],['ИИ-генерации','#3ddc84','#111','messi','ronaldo','yamal','miyagi','dog','girl']];
 const NOF=id=>NICHES.findIndex((n,i)=>i&&n.indexOf(id)>2);
 const chip=(n,i,on)=>`<button data-n="${i}" aria-pressed="${!!on}" style="--c:${n[1]};--ci:${n[2]}">${T.niches[i]}</button>`;
 let niche=0;
